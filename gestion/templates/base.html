@@ -1,0 +1,103 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kelden Univ | {% block title %}{% endblock %}</title>
+    
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root { --primary-color: #1e293b; --secondary-color: #334155; --accent-pink:#fdf2f8; --main-pink:#ec4899; --soft-gray:#f8fafc; }
+        body { background-color: var(--soft-gray); font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;color: var(--primary-color); margin:0;}
+        .navbar { background-color: #f6dada !important;border-bottom: 3px solid var(--main-pink); box-shadow: 0 4px 15px rgba(0,0,0,0.8);padding: 15px 30px; }
+        .user-info-text{color: #1e293b;font-weight: 500;}
+        .user-info-text strong{color: #000000;font-weight: 700;}
+        .nav-link{color: var(--primary-color) !important;font-weight: 600;margin: 0 10px;transition: color 0.3s;}
+        .nav-link-hover{color: var(--main-pink) !important;}
+        .navbar-brand{font-weight: 800;color: var(--primary-color) !important;text-transform: uppercase;letter-spacing: 1px;}
+        .card { background:rgb(248, 245, 245); border: 1px solid var(--accent-pink);border-radius: 20px;box-shadow: 0 10px 25px rgba(0,0,0,0.2); transition: all 0.3s ease;overflow: hidden; }
+        .card:hover { transform: translateY(-8px);box-shadow: 0 15px 35px rgba(236,72,153,0.1);border-color: var(--main-pink); }
+        .card-header.bg-primary{background-color: #1e293b !important;border-bottom: 3px solid #ec4899 !important;}
+        .btn-primary{background-color: #ec4899 !important;border: none !important;font-weight: 600;}
+        .btn-primary:hover{background-color: #db2777 !important;}
+        input[type='text'],textarea,
+        input[type='file'] {border: 2px solid #fdf2f8 !important;border-radius: 10px !important;padding: 12px !important;background-color: #ffffff;transition: all 0,3s ease;width: 100%;}
+        input:focus,textarea:focus {border-color: #ec4899 !important;outline: none;box-shadow: 0 0 10px rgha(236,72,153,0.1);}
+        footer { background: var(--primary-color); color: white; padding: 40px 0; margin-top: 60px;border-top: 4px solid var(--main-pink); }
+        .btn-custom {background-color: var(--main-pink);color: white;border-radius: 12px;border: none;font-weight: 600;transition: 0.3s;}
+        .btn-custom:hover { background-color: #db2777;box-shadow: 0 5px 15px rgba(236, 72, 153, 0.3);} 
+        .col-md-4 a:hover {transform: translateY(-10px);transition: 0.3s;opacity: 0.8s;}
+        /* {% block extra_css %}{% endblock %} */
+    </style>
+</head>
+<body>
+
+    <nav class="navbar navbar-expand-lg navbar-dark mb-4">
+        <div class="container">
+            <a class="navbar-brand fw-bold" href="{% url 'index' %}">
+                <i class="fas fa-university me-2"></i>SCHOOLFLOW
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto align-items-center">
+                    {% if user.is_authenticated %}
+                        <li class="nav-item me-3 mon-texte-noir">
+                            <small>Connecté en tant que : <strong>{{ user.username }}</strong></small>
+                        </li>
+                        
+                        {% if user.is_staff %}
+                            <li class="nav-item"><a class="nav-link active" href="{% url 'admin_dashboard' %}"><i class="fas fa-user-shield"></i> Admin</a></li>
+                        {% elif user.enseignant %}
+                            <li class="nav-item"><a class="nav-link active" href="{% url 'enseignant_home' %}"><i class="fas fa-chalkboard-teacher"></i> Professeur</a></li>
+                        {% else %}
+                            <li class="nav-item"><a class="nav-link active" href="{% url 'etudiant_home' %}"><i class="fas fa-user-graduate"></i> Étudiant</a></li>
+                        {% endif %}
+
+                        <li class="nav-item ms-lg-3">
+                            <form action="{% url 'logout' %}" method="post" class="d-inline">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-danger btn-sm"><i class="fas fa-sign-out-alt"></i> Déconnexion</button>
+                            </form>
+                        </li>
+                    {% else %}
+                        <li class="nav-item"><a class="nav-link" href="{% url 'login' %}">Connexion</a></li>
+                        <li class="nav-item"><a class="btn btn-outline-light btn-sm ms-2" href="{% url 'inscription' %}">S'inscrire</a></li>
+                    {% endif %}
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert alert-{{ message.tags }} alert-dismissible fade show shadow-sm" role="alert">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            {% endfor %}
+        {% endif %}
+    </div>
+
+    <main class="container">
+        {% block content %}
+        {% endblock %}
+    </main>
+
+    <footer class="text-center">
+        <div class="container">
+            <p class="mb-0">&copy; 2026 Système de Gestion Universitaire - Tous droits réservés.</p>
+            <small class="text-white-50">Plateforme Multi-Acteurs </small>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

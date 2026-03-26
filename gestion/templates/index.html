@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="p-5 mb-4 bg-light rounded-3 text-center border">
+    <div class="container-fluid py-5">
+        <h1 class="display-5 fw-bold text-primary">Bienvenue sur le Portail Universitaire</h1>
+        <p class="col-md-8 fs-4 mx-auto">Gérez vos cours, vos notes et vos requêtes en un seul endroit.</p>
+        <!-- <hr class="my-4">
+        <div class="d-grid gap-3 d-sm-flex justify-content-sm-center">
+            <a href="{% url 'login' %}" class="btn btn-primary btn-lg px-4 gap-3">
+                <i class="fas fa-sign-in-alt me-2"></i>Se Connecter
+            </a>
+            <a href="{% url 'inscription' %}" class="btn btn-outline-secondary btn-lg px-4">
+                <i class="fas fa-user-plus me-2"></i>S'inscrire (Étudiant)
+            </a>
+        </div> -->
+    </div>
+</div>
+
+<div class="row text-center mt-5">
+    <div class="col-md-4">
+        <a href="{% url 'login' %}"class="text-decoration-none">
+        <i class="fas fa-calendar-alt fa-3x text-info mb-3"></i>
+        <h5 class="text-dark">Emplois du temps</h5>
+        <p class="text-muted ">Consultez vos séances en temps réel.</p>
+        </a>
+    </div>
+    <div class="col-md-4">
+        <a href="{% url 'login' %}"class="text-decoration-none">
+        <i class="fas fa-file-invoice fa-3x text-warning mb-3"></i>
+        <h5 class="text-dark">Requêtes en ligne</h5>
+        <p class="text-muted">Envoyez vos réclamations à l'administration.</p>
+        </a>
+    </div>
+    <div class="col-md-4">
+        <a href="{% url 'login' %}"class=" text-decoration-none">
+        <i class="fas fa-graduation-cap fa-3x text-success mb-3"></i>
+        <h5 class="text-dark">Suivi des notes</h5>
+        <p class="text-muted">Accédez à vos résultats académiques.</p>
+        </a>
+    </div>
+</div>
+{% endblock %}

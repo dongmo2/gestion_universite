@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+
+{% block title %}Envoi de requête{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card shadow-sm mt-4">
+            <div class="card-body">
+                <h3 class="card-title mb-4">Envoyer une requête</h3>
+
+                {% if messages %}
+                    {% for message in messages %}
+                        <div class="alert alert-{{ message.tags }}">{{ message }}</div>
+                    {% endfor %}
+                {% endif %}
+
+                <form method="post" enctype="multipart/form-data">
+                    {% csrf_token %}
+
+                    <div class="mb-3">
+                        <label class="form-label">Objet</label>
+                        {{ form.objet }}
+                        <div class="text-danger small">{{ form.objet.errors }}</div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Message</label>
+                        {{ form.message }}
+                        <div class="text-danger small">{{ form.message.errors }}</div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Fichier (optionnel)</label>
+                        {{ form.fichier }}
+                        <div class="text-danger small">{{ form.fichier.errors }}</div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary">Envoyer la requête</button>
+                    <a href="{% url 'etudiant_home' %}" class="btn btn-secondary ms-2">Retour</a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

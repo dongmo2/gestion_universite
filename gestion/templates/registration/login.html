@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="row justify-content-center mt-5">
+    <div class="col-md-4">
+        <div class="card border-0 shadow-lg">
+            <div class="card-header bg-primary text-white text-center py-3">
+                <h4 class="mb-0"><i class="fas fa-lock me-2"></i>Connexion</h4>
+            </div>
+            <div class="card-body p-4">
+                <form method="post">
+                    {% csrf_token %}
+                    
+                    {% if form.non_field_errors %}
+                        <div class="alert alert-danger">
+                            {{ form.non_field_errors }}
+                        </div>
+                    {% endif %}
+
+                    <div class="mb-3">
+                        <label class="form-label">Nom d'utilisateur</label>
+                        <input type="text" name="username" class="form-control" placeholder="Ex: jean.dupont" required>
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label">Mot de passe</label>
+                        <input type="password" name="password" class="form-control" placeholder="••••••••" required>
+                    </div>
+                    <input type="hidden" name="next" value="{% url 'dashboard_redirect' %}">
+
+                    <button type="submit" class="btn btn-primary w-100 py-2">
+                        Se connecter
+                    </button>
+                </form>
+            </div>
+            <div class="card-footer text-center bg-white py-3">
+                <p class="mb-0 text-muted small">Nouveau ici ? 
+                    <a href="{% url 'inscription' %}" class="text-decoration-none">Créer un compte étudiant</a>
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

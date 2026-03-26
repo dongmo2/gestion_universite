@@ -1,0 +1,54 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>Espace Étudiant : {{ user.get_full_name }} ({{ user.etudiant.classe.libelle }})</h2>
+    <a href="{% url 'generer_pdf' user.etudiant.classe.id %}" class="btn btn-outline-danger">Télécharger mon Emploi du Temps (PDF)</a>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card mb-4 shadow-sm">
+            <div class="card-header bg-dark text-white">Mon Planning Semainier</div>
+            <table class="table table-hover mb-0">
+                <thead class="table-light"><tr><th>Jour</th><th>Heure</th><th>Cours</th><th>Salle</th></tr></thead>
+                <tbody>
+                    {% for s in emploi %}
+                    <tr><td>{{ s.get_jour_display }}</td><td>{{ s.heure_debut }} - {{ s.heure_fin }}</td><td>{{ s.cours.libelle }}</td><td>{{ s.salle.nom }}</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card mb-4 border-warning">
+            <div class="card-header bg-warning text-dark">Mes Requêtes</div>
+            <ul class="list-group list-group-flush">
+                {% for r in requetes %}
+                <li class="list-group-item">
+                    <strong>{{ r.objet }}</strong><br>
+                    <small>{{ r.date_envoi|date:'d/m/Y H:i' }} - Statut : {{ r.get_statut_display }}</small>
+                    {% if r.statut != 'ATTENTE' %}
+                    {% if r.statut == 'TRAITE' %}
+                    <div class="mt-1 badge bg-success">Validée</div>
+                    {% else %}
+                    <div class="mt-1 badge bg-danger">Rejetée</div>
+                    {% endif %}
+                    {% endif %}
+                </li>
+                {% empty %}<li class="list-group-item">Aucune requête</li>{% endfor %}
+            </ul>
+        </div>
+        <div class="card mb-4 border-success">
+            <div class="card-header bg-success text-white">Mes Notes</div>
+            <ul class="list-group list-group-flush">
+                {% for n in notes %}
+                <li class="list-group-item d-flex justify-content-between">{{ n.cours.libelle }} <strong>{{ n.valeur }}/20</strong></li>
+                {% empty %}<li class="list-group-item">Aucune note disponible</li>{% endfor %}
+            </ul>
+        </div>
+        <a href="{% url 'envoyer_requete' %}" class="btn btn-primary w-100">Faire une Requête / Justifier absence</a>
+    </div>
+</div>
+{% endblock %}

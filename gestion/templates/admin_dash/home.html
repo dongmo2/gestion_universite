@@ -1,0 +1,197 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard Administrateur{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-3">
+        <div class="card bg-primary text-white mb-4 shadow">
+            <div class="card-body"><h5>Étudiants : {{ total_etudiants }}</h5></div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-success text-white mb-4 shadow">
+            <div class="card-body"><h5>Enseignants : {{ total_profs }}</h5></div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card bg-warning text-dark mb-4 shadow">
+            <div class="card-body"><h5>Requêtes en attente : {{ requetes.count }}</h5></div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-4">
+        <div class="card shadow mb-4">
+            <div class="card-header bg-dark text-white">Ajouter une Infrastructure</div>
+            <div class="card-body">
+                <form action="{% url 'admin_ajouter_entite' 'campus' %}" method="post" class="mb-3">
+                    {% csrf_token %}
+                    <input type="text" name="nom" class="form-control mb-2" placeholder="Nom du Campus" required>
+                    <input type="text" name="adresse" class="form-control mb-2" placeholder="Adresse du Campus (optionnel)">
+                    <button type="submit" class="btn btn-sm btn-outline-primary w-100">+ Campus</button>
+                </form>
+                <form action="{% url 'admin_ajouter_entite' 'salle' %}" method="post" class="mb-3">
+                    {% csrf_token %}
+                    <input type="text" name="nom" class="form-control mb-2" placeholder="Nom Salle" required>
+                    <input type="number" name="capa" class="form-control mb-2" placeholder="Capacité" min="1" value="30" required>
+                    <select name="cp_id" class="form-select mb-2" required>
+                        <option value="">Choisir Campus</option>
+                        {% for c in campuses %}<option value="{{ c.id }}">{{ c.nom }}</option>{% endfor %}
+                    </select>
+                    <button type="submit" class="btn btn-sm btn-outline-success w-100">+ Salle</button>
+                </form>
+                <form action="{% url 'admin_ajouter_entite' 'niveau' %}" method="post" class="mb-3">
+                    {% csrf_token %}
+                    <input type="text" name="nom" class="form-control mb-2" placeholder="Niveau (ex: L1, L2, M1)" required>
+                    <input type="text" name="description" class="form-control mb-2" placeholder="Description (optionnel)">
+                    <button type="submit" class="btn btn-sm btn-outline-info w-100">+ Niveau</button>
+                </form>
+                <form action="{% url 'admin_ajouter_entite' 'classe' %}" method="post" class="mb-3">
+                    {% csrf_token %}
+                    <input type="text" name="nom" class="form-control mb-2" placeholder="Nom de la classe (ex: Info1)">
+                    <select name="fl_id" class="form-select mb-2" required>
+                        <option value="">Choisir Filière</option>
+                        {% for f in filieres %}<option value="{{ f.id }}">{{ f.nom }}</option>{% endfor %}
+                    </select>
+                    <select name="niv_id" class="form-select mb-2">
+                        <option value="">Choisir Niveau (optionnel)</option>
+                        {% for n in niveaux %}<option value="{{ n.id }}">{{ n.libelle }}</option>{% endfor %}
+                    </select>
+                    <button type="submit" class="btn btn-sm btn-outline-secondary w-100">+ Classe</button>
+                </form>
+                <form action="{% url 'admin_ajouter_entite' 'departement' %}" method="post" class="mb-3">
+                    {% csrf_token %}
+                    <input type="text" name="nom" class="form-control mb-2" placeholder="Nom Département" required>
+                    <button type="submit" class="btn btn-sm btn-outline-dark w-100">+ Département</button>
+                </form>
+                <form action="{% url 'admin_ajouter_entite' 'cours' %}" method="post" class="mb-3">
+                    {% csrf_token %}
+                    <input type="text" name="nom" class="form-control mb-2" placeholder="Nom Cours / UE" required>
+                    <input type="text" name="code" class="form-control mb-2" placeholder="Code UE (optionnel)">
+                    <button type="submit" class="btn btn-sm btn-outline-secondary w-100">+ Cours (UE)</button>
+                </form>
+                <form action="{% url 'admin_ajouter_entite' 'filiere' %}" method="post" class="mb-3">
+                    {% csrf_token %}
+                    <input type="text" name="nom" class="form-control mb-2" placeholder="Nom Filière" required>
+                    <select name="dp_id" class="form-select mb-2" required>
+                        <option value="">Choisir Département</option>
+                        {% for d in departements %}<option value="{{ d.id }}">{{ d.nom }}</option>{% endfor %}
+                    </select>
+                    <button type="submit" class="btn btn-sm btn-outline-warning w-100">+ Filière</button>
+                </form>
+            </div>
+        </div>
+
+        <div class="card shadow mb-4">
+            <div class="card-header bg-dark text-white">Créer un Enseignant</div>
+            <div class="card-body">
+                <form action="{% url 'admin_ajouter_enseignant' %}" method="post">
+                    {% csrf_token %}
+                    <input type="text" name="username" class="form-control mb-2" placeholder="Nom d'utilisateur" required>
+                    <input type="password" name="password" class="form-control mb-2" placeholder="Mot de passe" required>
+                    <input type="text" name="first_name" class="form-control mb-2" placeholder="Prénom (optionnel)">
+                    <input type="text" name="last_name" class="form-control mb-2" placeholder="Nom (optionnel)">
+                    <input type="email" name="email" class="form-control mb-2" placeholder="Email (optionnel)">
+                    <input type="text" name="specialite" class="form-control mb-2" placeholder="Spécialité (optionnel)">
+                    <button type="submit" class="btn btn-sm btn-outline-secondary w-100">+ Enseignant</button>
+                </form>
+            </div>
+        </div>
+
+        <div class="card shadow">
+            <div class="card-header bg-dark text-white">Planifier une Séance</div>
+            <div class="card-body">
+                <form action="{% url 'admin_ajouter_seance' %}" method="post">
+                    {% csrf_token %}
+                    <select name="jour" class="form-select mb-2">
+                        <option value="LUN">Lundi</option><option value="MAR">Mardi</option>
+                        <option value="MER">Mercredi</option><option value="JEU">Jeudi</option>
+                    </select>
+                    <input type="time" name="debut" class="form-control mb-2">
+                    <input type="time" name="fin" class="form-control mb-2">
+                    <select name="classe" class="form-select mb-2">
+                        {% for cl in classes %}<option value="{{ cl.id }}">{{ cl.libelle }}</option>{% endfor %}
+                    </select>
+                    <select name="prof" class="form-select mb-2">
+                        {% for p in total_profs_list %}<option value="{{ p.id }}">{{ p }}</option>{% endfor %}
+                    </select>
+                    <button type="submit" class="btn btn-primary w-100">Enregistrer la Séance</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-8">
+        <div class="card shadow">
+            <div class="card-header bg-danger text-white">Requêtes Étudiants à traiter</div>
+            <div class="table-responsive">
+                <table class="table align-middle">
+                    <thead>
+                        <tr>
+                            <th>Étudiant</th>
+                            <th>Objet</th>
+                            <th>Fichier</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for r in requetes %}
+                        <tr>
+                            <td>{{ r.etudiant.user.last_name }}</td>
+                            <td>{{ r.objet }}</td>
+                            <td>{% if r.fichier %}<a href="{{ r.fichier.url }}">Voir</a>{% endif %}</td>
+                            <td>
+                                <a href="{% url 'admin_traiter_requete' r.id 'valider' %}" class="btn btn-sm btn-success">Valider</a>
+                                <a href="{% url 'admin_traiter_requete' r.id 'rejeter' %}" class="btn btn-sm btn-danger">Rejeter</a>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="4" class="text-center">Aucune requête en attente.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="card shadow mt-4">
+            <div class="card-header bg-secondary text-white">Disponibilités enseignants à valider</div>
+            <div class="table-responsive">
+                <table class="table align-middle">
+                    <thead>
+                        <tr>
+                            <th>Enseignant</th>
+                            <th>UE</th>
+                            <th>Jour</th>
+                            <th>Début</th>
+                            <th>Fin</th>
+                            <th>Statut</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for d in disponibilites %}
+                        <tr>
+                            <td>{{ d.enseignant.user.last_name }}</td>
+                            <td>{{ d.cours.libelle }}</td>
+                            <td>{{ d.get_jour_display }}</td>
+                            <td>{{ d.heure_debut }}</td>
+                            <td>{{ d.heure_fin }}</td>
+                            <td>{{ d.get_statut_display }}</td>
+                            <td>
+                                <a href="{% url 'admin_traiter_disponibilite' d.id 'valider' %}" class="btn btn-sm btn-success">Valider</a>
+                                <a href="{% url 'admin_traiter_disponibilite' d.id 'rejeter' %}" class="btn btn-sm btn-danger">Rejeter</a>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="8" class="text-center">Aucune disponibilité en attente.</td></tr> 
+
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div> 
+    </div>
+</div>
+{% endblock %}
